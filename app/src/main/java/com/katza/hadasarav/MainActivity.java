@@ -1,80 +1,104 @@
+
 package com.katza.hadasarav;
+
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.SeekBar;
-import android.widget.Toast;
+import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.SwitchCompat;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements View.OnClickListener {
 
-    private ImageView flag;
-    private SeekBar opacity;
-    private SwitchCompat showMore;
-    private LinearLayout actions;
-    private Button unity;
-    private Button pride;
+    // משתנים של המשחק
+    int secretNumber; // מספר רנדומלי של המחשב
+    int attempts; // מספר ניסיונות
+    boolean gameOver; // האם המשחק יסתיים
+
+    // רכיבי המסך
+    EditText etGuess; // תיבת הכנסת הניחוש
+    Button btnCheckGuess; // כפתור בדיקת הניחוש
+    Button btnNewGame; // כפתור התחלת משחק חדש
+    TextView tvFeedback; // הודעת המחשב
+    TextView tvAttempts; // מספר הנסיונות
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        setContentView(R.layout.activity_main); // חיבור הjava והxml
 
-        connectViews();
-        setupSwitch();
-        setupButtons();
-        setupSeekBar();
+        // קישור בין רכיבי ה-XML ל-Java
+        etGuess = findViewById(R.id.etGuess);
+        btnCheckGuess = findViewById(R.id.btnCheckGuess);
+        btnNewGame = findViewById(R.id.btnNewGame);
+        tvFeedback = findViewById(R.id.tvFeedback);
+        tvAttempts = findViewById(R.id.tvAttempts);
+
+        // הגדרת האזנה ללחיצות על הכפתורים (בקובץ הזה)
+        btnCheckGuess.setOnClickListener(this);
+        btnNewGame.setOnClickListener(this);
+
+        // התחלת משחק חדש
+        newGame();
     }
 
-    private void connectViews() {
-        flag = findViewById(R.id.imageView);
-        opacity = findViewById(R.id.flagOpacity);
-        showMore = findViewById(R.id.showMoreSwitch);
-        actions = findViewById(R.id.actionsLayout);
-        unity = findViewById(R.id.unityButton);
-        pride = findViewById(R.id.prideButton);
+    @Override
+    public void onClick(View v) {
+
+        // אם לחצו על כפתור בדיקת הניחוש
+        if (v == btnCheckGuess) {
+
+            // אם המשחק עדיין לא יסתיים
+            if (!gameOver) {
+
+                int guess = Integer.parseInt(etGuess.getText().toString()); // להפוך את המספר לטקסט
+
+                attempts++; // הגדלת מספר הנסיונות
+
+                etGuess.setText(""); // איפוס הטקסט שבתיבת הניחוש
+
+                tvAttempts.setText("מספר ניסיונות: " + attempts); // הצגת מספר הניסיונות
+
+                // אם המספר שהכניסו גדול מהמספר של המחשב
+                if (guess > secretNumber) {
+                    tvFeedback.setText("המספר גדול מדי, נסי מספר קטן יותר");
+                }
+
+                // אם המספר שהכניסו קטן מהמספר של המחשב
+                else if (guess < secretNumber) {
+                    tvFeedback.setText("המספר קטן מדי, נסי מספר גדול יותר");
+                }
+
+                // אם המספר שהכניסו שווה למספר של המחשב
+                else {
+                    tvFeedback.setText("כל הכבוד! גילית את המספר הנכון ב-"
+                            + attempts + " ניסיונות!");
+
+                    gameOver = true;
+                    btnCheckGuess.setEnabled(false); // כפתור בדיקת הניחוש ר פעיל יותר
+                }
+            }
+        }
+
+        // אם לחצו על משחק חדש
+        else if (v == btnNewGame) {
+            newGame();
+        }
     }
 
-    private void setupSwitch() {
-        showMore.setOnCheckedChangeListener((view, checked) -> {
-            actions.setVisibility(checked ? View.VISIBLE : View.GONE);
-        });
-    }
+    // פעולה שמתחילה משחק חדש
+    public void newGame() {
 
-    private void setupButtons() {
-        unity.setOnClickListener(view ->
-                showMessage(" כפתור 1"));
+        secretNumber = (int)(Math.random() * 100) + 1; // בחירת מספר רנדומלי בטווח 1-10
 
-        pride.setOnClickListener(view ->
-                showMessage("כפתור 2"));
-    }
+        attempts = 0; // איפוס מספר ניסיונות
+        gameOver = false; // איפוס כך שהמשחק לא נגמר
 
-    private void showMessage(String message) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
-    }
+        etGuess.setText(""); // איפוס הטקסט שבתיבת הניחוש
+        tvFeedback.setText("בהצלחה!"); // איתחול המשוב למשפט הראשוני
+        tvAttempts.setText("מספר ניסיונות: 0"); // הצגת הניסיונות
 
-    private void setupSeekBar() {
-        opacity.setOnSeekBarChangeListener(
-                new SeekBar.OnSeekBarChangeListener() {
-
-                    @Override
-                    public void onProgressChanged(SeekBar seekBar,
-                                                  int progress,
-                                                  boolean fromUser) {
-                        flag.setAlpha(progress / 100.0f);
-                    }
-
-                    @Override
-                    public void onStartTrackingTouch(SeekBar seekBar) {
-                    }
-
-                    @Override
-                    public void onStopTrackingTouch(SeekBar seekBar) {
-                    }
-                });
+        btnCheckGuess.setEnabled(true); // כפתור בדיקת הניחוש פעיל שוב
     }
 }
