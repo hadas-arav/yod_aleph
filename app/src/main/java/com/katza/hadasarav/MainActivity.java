@@ -35,7 +35,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         tvFeedback = findViewById(R.id.tvFeedback);
         tvAttempts = findViewById(R.id.tvAttempts);
 
-        // הגדרת האזנה ללחיצות על הכפתורים (בקובץ הזה)
+        // הגדרת האזנה ללחיצות על הכפתורים
         btnCheckGuess.setOnClickListener(this);
         btnNewGame.setOnClickListener(this);
 
@@ -49,16 +49,21 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         // אם לחצו על כפתור בדיקת הניחוש
         if (v == btnCheckGuess) {
 
-            // אם המשחק עדיין לא יסתיים
+            // אם המשחק עדיין לא הסתיים
             if (!gameOver) {
 
-                int guess = Integer.parseInt(etGuess.getText().toString()); // להפוך את המספר לטקסט
+                // בדיקה אם תיבת הטקסט ריקה
+                if (etGuess.getText().toString().isEmpty()) {
+                    return;
+                }
+
+                int guess = Integer.parseInt(etGuess.getText().toString());
 
                 attempts++; // הגדלת מספר הנסיונות
 
                 etGuess.setText(""); // איפוס הטקסט שבתיבת הניחוש
 
-                tvAttempts.setText("מספר ניסיונות: " + attempts); // הצגת מספר הניסיונות
+                tvAttempts.setText("מספר ניסיונות: " + attempts);
 
                 // אם המספר שהכניסו גדול מהמספר של המחשב
                 if (guess > secretNumber) {
@@ -76,7 +81,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                             + attempts + " ניסיונות!");
 
                     gameOver = true;
-                    btnCheckGuess.setEnabled(false); // כפתור בדיקת הניחוש ר פעיל יותר
+                    btnCheckGuess.setEnabled(false);
                 }
             }
         }
@@ -90,15 +95,15 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     // פעולה שמתחילה משחק חדש
     public void newGame() {
 
-        secretNumber = (int)(Math.random() * 100) + 1; // בחירת מספר רנדומלי בטווח 1-10
+        secretNumber = (int)(Math.random() * 100) + 1;
 
         attempts = 0; // איפוס מספר ניסיונות
         gameOver = false; // איפוס כך שהמשחק לא נגמר
 
         etGuess.setText(""); // איפוס הטקסט שבתיבת הניחוש
-        tvFeedback.setText("בהצלחה!"); // איתחול המשוב למשפט הראשוני
-        tvAttempts.setText("מספר ניסיונות: 0"); // הצגת הניסיונות
+        tvFeedback.setText("בהצלחה!");
+        tvAttempts.setText("מספר ניסיונות: 0");
 
-        btnCheckGuess.setEnabled(true); // כפתור בדיקת הניחוש פעיל שוב
+        btnCheckGuess.setEnabled(true);
     }
 }
