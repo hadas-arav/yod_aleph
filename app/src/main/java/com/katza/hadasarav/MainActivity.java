@@ -1,109 +1,209 @@
-
 package com.katza.hadasarav;
 
 import android.os.Bundle;
+import android.graphics.Color;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.ImageView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity implements View.OnClickListener {
 
-    // משתנים של המשחק
-    int secretNumber; // מספר רנדומלי של המחשב
-    int attempts; // מספר ניסיונות
-    boolean gameOver; // האם המשחק יסתיים
+    Button btnPlus1, btnMinus1, btnPlus10, btnMinus10;
+    Button btnCheckGuess, btnNewGame;
 
-    // רכיבי המסך
-    EditText etGuess; // תיבת הכנסת הניחוש
-    Button btnCheckGuess; // כפתור בדיקת הניחוש
-    Button btnNewGame; // כפתור התחלת משחק חדש
-    TextView tvFeedback; // הודעת המחשב
-    TextView tvAttempts; // מספר הנסיונות
+    TextView tvNumber, tvFeedback, tvAttempts;
+    ImageView ivTrophy;
+
+    int secretNumber;
+    int attempts;
+    boolean gameOver;
+
+    int defaultFeedbackColor = Color.parseColor("#D85B83");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main); // חיבור הjava והxml
+        setContentView(R.layout.activity_main);
 
-        // קישור בין רכיבי ה-XML ל-Java
-        etGuess = findViewById(R.id.etGuess);
-        btnCheckGuess = findViewById(R.id.btnCheckGuess);
-        btnNewGame = findViewById(R.id.btnNewGame);
+        // קישור בין המשתנים לרכיבים שב-XML
+        tvNumber = findViewById(R.id.tvNumber);
         tvFeedback = findViewById(R.id.tvFeedback);
         tvAttempts = findViewById(R.id.tvAttempts);
 
-        // הגדרת האזנה ללחיצות על הכפתורים
+        btnPlus1 = findViewById(R.id.btnPlus1);
+        btnMinus1 = findViewById(R.id.btnMinus1);
+        btnPlus10 = findViewById(R.id.btnPlus10);
+        btnMinus10 = findViewById(R.id.btnMinus10);
+
+        btnCheckGuess = findViewById(R.id.btnCheckGuess);
+        btnNewGame = findViewById(R.id.btnNewGame);
+
+        ivTrophy = findViewById(R.id.ivTrophy);
+
+        // הגדרת מאזינים לכפתורים
+        btnPlus1.setOnClickListener(this);
+        btnMinus1.setOnClickListener(this);
+        btnPlus10.setOnClickListener(this);
+        btnMinus10.setOnClickListener(this);
         btnCheckGuess.setOnClickListener(this);
         btnNewGame.setOnClickListener(this);
 
-        // התחלת משחק חדש
         newGame();
     }
 
     @Override
     public void onClick(View v) {
 
-        // אם לחצו על כפתור בדיקת הניחוש
-        if (v == btnCheckGuess) {
+        if (v == btnPlus1 && !gameOver) {
+            int number = Integer.parseInt(tvNumber.getText().toString());
+            number = number + 1;
 
-            // אם המשחק עדיין לא הסתיים
-            if (!gameOver) {
+            if (number > 100) {
+                number = 100;
+            }
 
-                // בדיקה אם תיבת הטקסט ריקה
-                if (etGuess.getText().toString().isEmpty()) {
-                    return;
+            tvNumber.setText(String.valueOf(number));
+        }
+
+        else if (v == btnMinus1 && !gameOver) {
+            int number = Integer.parseInt(tvNumber.getText().toString());
+            number = number - 1;
+
+            if (number < 1) {
+                number = 1;
+            }
+
+            tvNumber.setText(String.valueOf(number));
+        }
+
+        else if (v == btnPlus10 && !gameOver) {
+            int number = Integer.parseInt(tvNumber.getText().toString());
+            number = number + 10;
+
+            if (number > 100) {
+                number = 100;
+            }
+
+            tvNumber.setText(String.valueOf(number));
+        }
+
+        else if (v == btnMinus10 && !gameOver) {
+            int number = Integer.parseInt(tvNumber.getText().toString());
+            number = number - 10;
+
+            if (number < 1) {
+                number = 1;
+            }
+
+            tvNumber.setText(String.valueOf(number));
+        }
+
+        else if (v == btnCheckGuess && !gameOver) {
+
+            int guess = Integer.parseInt(tvNumber.getText().toString());
+
+            attempts++;
+
+            tvAttempts.setText("מספר ניסיונות: " + attempts);
+
+            if (guess == secretNumber) {
+
+                tvFeedback.setText(
+                        "כל הכבוד! גילית את המספר הנכון ב-" +
+                                attempts + " ניסיונות! 🏆"
+                );
+
+                tvFeedback.setTextColor(Color.GREEN);
+
+                ivTrophy.setVisibility(View.VISIBLE);
+
+                gameOver = true;
+
+                disableGameButtons();
+
+            } else {
+
+                int distance = Math.abs(guess - secretNumber);
+
+                String hotCold;
+
+                if (distance <= 5) {
+                    hotCold = "🔥 רותח";
                 }
-
-                int guess = Integer.parseInt(etGuess.getText().toString());
-
-                attempts++; // הגדלת מספר הנסיונות
-
-                etGuess.setText(""); // איפוס הטקסט שבתיבת הניחוש
-
-                tvAttempts.setText("מספר ניסיונות: " + attempts);
-
-                // אם המספר שהכניסו גדול מהמספר של המחשב
-                if (guess > secretNumber) {
-                    tvFeedback.setText("המספר גדול מדי, נסי מספר קטן יותר");
+                else if (distance <= 10) {
+                    hotCold = "☀️ חם";
                 }
-
-                // אם המספר שהכניסו קטן מהמספר של המחשב
-                else if (guess < secretNumber) {
-                    tvFeedback.setText("המספר קטן מדי, נסי מספר גדול יותר");
+                else if (distance <= 20) {
+                    hotCold = "💧 קר";
                 }
-
-                // אם המספר שהכניסו שווה למספר של המחשב
                 else {
-                    tvFeedback.setText("כל הכבוד! גילית את המספר הנכון ב-"
-                            + attempts + " ניסיונות!");
+                    hotCold = "❄️ קפוא";
+                }
+
+                if (guess > secretNumber) {
+                    tvFeedback.setText(
+                            "המספר גדול מדי, נסי מספר קטן יותר! " + hotCold
+                    );
+                } else {
+                    tvFeedback.setText(
+                            "המספר קטן מדי, נסי מספר גדול יותר! " + hotCold
+                    );
+                }
+
+                tvFeedback.setTextColor(Color.RED);
+
+                if (attempts == 10) {
+
+                    tvFeedback.setText(
+                            "הפסדת! המספר שהוגרל היה " + secretNumber
+                    );
 
                     gameOver = true;
-                    btnCheckGuess.setEnabled(false);
+
+                    disableGameButtons();
                 }
             }
         }
 
-        // אם לחצו על משחק חדש
         else if (v == btnNewGame) {
             newGame();
         }
     }
 
-    // פעולה שמתחילה משחק חדש
+    // השבתת הכפתורים בסיום המשחק
+    public void disableGameButtons() {
+
+        btnPlus1.setEnabled(false);
+        btnMinus1.setEnabled(false);
+        btnPlus10.setEnabled(false);
+        btnMinus10.setEnabled(false);
+        btnCheckGuess.setEnabled(false);
+    }
+
+    // התחלת משחק חדש
     public void newGame() {
 
         secretNumber = (int)(Math.random() * 100) + 1;
 
-        attempts = 0; // איפוס מספר ניסיונות
-        gameOver = false; // איפוס כך שהמשחק לא נגמר
+        attempts = 0;
+        gameOver = false;
 
-        etGuess.setText(""); // איפוס הטקסט שבתיבת הניחוש
-        tvFeedback.setText("בהצלחה!");
+        tvNumber.setText("50");
+
+        tvFeedback.setText("האם תצליחי לנחש?");
+        tvFeedback.setTextColor(defaultFeedbackColor);
+
         tvAttempts.setText("מספר ניסיונות: 0");
 
+        ivTrophy.setVisibility(View.GONE);
+
+        btnPlus1.setEnabled(true);
+        btnMinus1.setEnabled(true);
+        btnPlus10.setEnabled(true);
+        btnMinus10.setEnabled(true);
         btnCheckGuess.setEnabled(true);
     }
 }
